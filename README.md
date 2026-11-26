@@ -13,7 +13,7 @@ A small Windows app that continuously pings up to three computers side by side.
 
 ## Download
 
-[download/PingMonitor.exe](download/PingMonitor.exe) (version 1.3.0). Open the file on GitHub and click *Download raw file*.
+[download/PingMonitor.exe](download/PingMonitor.exe) (version 1.3.1). Open the file on GitHub and click *Download raw file*.
 Windows SmartScreen may warn the first time since the file is unsigned: choose *More info* → *Run anyway*.
 
 ## Requirements

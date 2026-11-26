@@ -152,6 +152,8 @@ public sealed class PingPanel : UserControl
         _startStop.Font = new Font("Segoe UI", 11f);
         _startStop.Dock = DockStyle.Fill;
         _startStop.Height = 36;
+        _startStop.MinimumSize = new Size(0, 34);
+        _startStop.Margin = new Padding(3, 10, 3, 3); // luft mellan adressfält och knapp
         _startStop.Click += (_, _) => { if (IsRunning) Stop(); else Start(); };
 
         layout.Controls.Add(_title, 0, 0);
