@@ -9,6 +9,11 @@ A small Windows app that continuously pings up to three computers side by side.
 - Remembers the 20 most recently used addresses in a drop-down, plus the interval and the last address in each panel
   (stored in `%AppData%\PingMonitor\settings.json`)
 
+## Download
+
+[download/PingMonitor.exe](download/PingMonitor.exe) (version 1.2.0). Open the file on GitHub and click *Download raw file*.
+Windows SmartScreen may warn the first time since the file is unsigned: choose *More info* → *Run anyway*.
+
 ## Requirements
 
 Windows 10 or 11. Runs on .NET Framework 4.8, which is built into Windows, so nothing needs to be installed.
