@@ -19,13 +19,13 @@ public sealed class PingPanel : UserControl
     private readonly StatusBox _status = new();
     private readonly Label _detail = new();
     private readonly Label _historyCaption = new();
-    private readonly Label _history = new();
+    private readonly HistoryBox _history = new();
     private readonly ComboBox _address = new();
     private readonly Button _startStop = new();
     private readonly ToolTip _toolTip = new();
     private readonly System.Windows.Forms.Timer _blinkTimer = new() { Interval = 200 };
 
-    private readonly Queue<string> _lastReplies = new();
+    private readonly Queue<(string Time, string Value)> _lastReplies = new();
     private State _state = State.Idle;
     private Color _stateColor = IdleColor;
     private int _blinkTicks;
@@ -92,15 +92,8 @@ public sealed class PingPanel : UserControl
         _historyCaption.Dock = DockStyle.Fill;
         _historyCaption.AutoSize = true;
         _historyCaption.Margin = new Padding(3, 8, 3, 0);
-        RenderHistory(); // fem tomma rader från start
 
-        _history.Font = new Font("Consolas", 11f);
         _history.Dock = DockStyle.Fill;
-        _history.AutoSize = true;
-        // fem rader + inre marginal + ram, räknat från teckensnittets höjd
-        _history.BackColor = Color.FromArgb(248, 248, 248);
-        _history.BorderStyle = BorderStyle.FixedSingle;
-        _history.Padding = new Padding(6, 3, 6, 3);
 
         _address.Font = new Font("Segoe UI", 11f);
         _address.Dock = DockStyle.Fill;
@@ -265,7 +258,7 @@ public sealed class PingPanel : UserControl
         SetState(ok ? State.Ok : State.Fail, ok ? "OK" : "NO REPLY", blink: true);
         _detail.Text = summary;
 
-        _lastReplies.Enqueue($"{DateTime.Now:HH:mm:ss}  {historyText,10}");
+        _lastReplies.Enqueue(($"{DateTime.Now:HH:mm:ss}", historyText));
         while (_lastReplies.Count > 5) _lastReplies.Dequeue();
         RenderHistory();
     }
@@ -284,9 +277,7 @@ public sealed class PingPanel : UserControl
     private void RenderHistory()
     {
         // nyaste överst
-        var lines = _lastReplies.Reverse().ToList();
-        while (lines.Count < 5) lines.Add(" ");
-        _history.Text = string.Join(Environment.NewLine, lines);
+        _history.SetItems(_lastReplies.Reverse().ToList());
     }
 
     private void SetState(State state, string text, bool blink)
@@ -333,6 +324,7 @@ public sealed class PingPanel : UserControl
         FitHeight(_title, 2);
         FitHeight(_subtitle, 0);
         FitHeight(_detail, 4);
+        if (_history.Height != _history.NeededHeight) _history.Height = _history.NeededHeight;
         base.OnLayout(e);
     }
 
