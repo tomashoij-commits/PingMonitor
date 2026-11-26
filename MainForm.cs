@@ -52,6 +52,16 @@ public sealed class MainForm : Form
             p.SetHistory(_settings.History);
             p.AddressText = _settings.LastAddresses[i] ?? "";
             p.AddressStarted += OnAddressStarted;
+            p.AddressRemoved += (_, address) =>
+            {
+                _settings.History.RemoveAll(a => string.Equals(a, address, StringComparison.OrdinalIgnoreCase));
+                RefreshHistory();
+            };
+            p.HistoryCleared += (_, _) =>
+            {
+                _settings.History.Clear();
+                RefreshHistory();
+            };
             _panels[i] = p;
             grid.Controls.Add(p, i, 0);
         }
@@ -84,6 +94,12 @@ public sealed class MainForm : Form
             _panels[i].SetHistory(_settings.History);
             _settings.LastAddresses[i] = _panels[i].AddressText.Trim();
         }
+        _settings.Save();
+    }
+
+    private void RefreshHistory()
+    {
+        foreach (var p in _panels) p.SetHistory(_settings.History);
         _settings.Save();
     }
 

@@ -34,6 +34,8 @@ public sealed class PingPanel : UserControl
     private int _generation; // ökas vid start/stopp så att gamla svar ignoreras
 
     public event EventHandler<string>? AddressStarted;
+    public event EventHandler<string>? AddressRemoved;
+    public event EventHandler? HistoryCleared;
 
     public bool IsRunning => _host != null;
     public string AddressText { get => _address.Text; set => _address.Text = value; }
@@ -114,7 +116,37 @@ public sealed class PingPanel : UserControl
                 e.SuppressKeyPress = true;
                 Start();
             }
+            // Delete i den öppna listan tar bort markerad adress ur historiken
+            else if (e.KeyCode == Keys.Delete && _address.DroppedDown && _address.SelectedIndex >= 0)
+            {
+                e.Handled = e.SuppressKeyPress = true;
+                RemoveFromHistory(_address.Items[_address.SelectedIndex].ToString());
+            }
         };
+
+        // Högerklicksmeny i adressfältet
+        var menu = new ContextMenuStrip();
+        var removeItem = new ToolStripMenuItem("Remove from list");
+        var clearItem = new ToolStripMenuItem("Clear list");
+        removeItem.Click += (_, _) => RemoveFromHistory(_address.Text.Trim());
+        clearItem.Click += (_, _) =>
+        {
+            var answer = MessageBox.Show(this, "Remove all saved addresses from the list?", "PingMonitor",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+            if (answer == DialogResult.Yes) HistoryCleared?.Invoke(this, EventArgs.Empty);
+        };
+        menu.Items.Add(removeItem);
+        menu.Items.Add(clearItem);
+        menu.Opening += (_, _) =>
+        {
+            string text = _address.Text.Trim();
+            bool inList = _address.Items.Cast<object>().Any(i =>
+                string.Equals(i.ToString(), text, StringComparison.OrdinalIgnoreCase));
+            removeItem.Text = inList ? $"Remove \"{text}\" from list" : "Remove from list";
+            removeItem.Enabled = inList;
+            clearItem.Enabled = _address.Items.Count > 0;
+        };
+        _address.ContextMenuStrip = menu;
 
         _startStop.Text = "Start";
         _startStop.Font = new Font("Segoe UI", 11f);
@@ -133,6 +165,14 @@ public sealed class PingPanel : UserControl
         Controls.Add(layout);
 
         _blinkTimer.Tick += BlinkTick;
+    }
+
+    private void RemoveFromHistory(string? address)
+    {
+        if (string.IsNullOrWhiteSpace(address)) return;
+        bool wasShown = string.Equals(_address.Text.Trim(), address, StringComparison.OrdinalIgnoreCase);
+        AddressRemoved?.Invoke(this, address!);
+        if (wasShown && !IsRunning) _address.Text = "";
     }
 
     public void SetHistory(IReadOnlyList<string> items)
