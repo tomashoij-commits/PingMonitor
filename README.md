@@ -1,0 +1,22 @@
+# PingMonitor
+
+A small Windows app that continuously pings up to three computers side by side.
+
+- Green **OK** with reply time when the host answers, red **NO REPLY** on timeout or error
+- The status box blinks three times when a host goes from OK to NO REPLY or back
+- The five latest reply times per host, newest first
+- Interval 3 or 5 seconds (shared by all panels)
+- Remembers the 20 most recently used addresses in a drop-down, plus the interval and the last address in each panel
+  (stored in `%AppData%\PingMonitor\settings.json`)
+
+## Requirements
+
+Windows 10 or 11. Runs on .NET Framework 4.8, which is built into Windows, so nothing needs to be installed.
+
+## Build
+
+```bash
+dotnet build -c Release -o out
+```
+
+Works from Windows or Linux with the .NET SDK (8 or later); the output is `out/PingMonitor.exe`.
