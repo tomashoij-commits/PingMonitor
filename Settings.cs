@@ -12,6 +12,7 @@ public sealed class Settings
 
     [DataMember] public int IntervalSeconds { get; set; } = 3;
     [DataMember] public List<string> History { get; set; } = new();
+    [DataMember] public bool LogToFile { get; set; }
     [DataMember] public string[] LastAddresses { get; set; } = new string[3];
 
     private static readonly DataContractJsonSerializer Serializer = new(typeof(Settings));

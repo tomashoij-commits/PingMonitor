@@ -31,11 +31,13 @@ public sealed class PingPanel : UserControl
     private int _blinkTicks;
     private bool _busy;
     private string? _host;
+    private string _resolvedIp = "";
     private int _generation; // ökas vid start/stopp så att gamla svar ignoreras
 
     public event EventHandler<string>? AddressStarted;
     public event EventHandler<string>? AddressRemoved;
     public event EventHandler? HistoryCleared;
+    public event EventHandler<PingResult>? PingCompleted;
 
     public bool IsRunning => _host != null;
     public string AddressText { get => _address.Text; set => _address.Text = value; }
@@ -201,6 +203,7 @@ public sealed class PingPanel : UserControl
         _host = host;
         _busy = false;
         _lastReplies.Clear();
+        _resolvedIp = IPAddress.TryParse(host, out _) ? host : "";
         RenderHistory();
 
         _title.Text = ShortName(host);
@@ -240,6 +243,7 @@ public sealed class PingPanel : UserControl
             var ip = addresses.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork)
                      ?? addresses.FirstOrDefault();
             text = ip?.ToString() ?? "no address found";
+            if (ip != null && generation == _generation) _resolvedIp = ip.ToString();
         }
         catch
         {
@@ -261,6 +265,7 @@ public sealed class PingPanel : UserControl
         string summary;
         string historyText;
         string? replyIp = null;
+        long roundtrip = 0;
         try
         {
             using var ping = new Ping();
@@ -272,6 +277,7 @@ public sealed class PingPanel : UserControl
                 summary = $"Reply time {ms}";
                 historyText = ms;
                 replyIp = reply.Address?.ToString();
+                roundtrip = reply.RoundtripTime;
             }
             else
             {
@@ -296,11 +302,15 @@ public sealed class PingPanel : UserControl
         _busy = false;
 
         if (replyIp != null && !IPAddress.TryParse(host, out _)) _subtitle.Text = replyIp;
+        if (replyIp != null) _resolvedIp = replyIp;
 
         SetState(ok ? State.Ok : State.Fail, ok ? "OK" : "NO REPLY", blink: true);
         _detail.Text = summary;
 
-        _lastReplies.Enqueue(($"{DateTime.Now:HH:mm:ss}", historyText));
+        var now = DateTime.Now;
+        _lastReplies.Enqueue(($"{now:HH:mm:ss}", historyText));
+        PingCompleted?.Invoke(this, new PingResult(now, host, _resolvedIp,
+            ok ? "OK" : historyText, ok ? roundtrip : null));
         while (_lastReplies.Count > 5) _lastReplies.Dequeue();
         RenderHistory();
     }

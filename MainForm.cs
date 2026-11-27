@@ -7,6 +7,8 @@ public sealed class MainForm : Form
     private readonly RadioButton _rb3 = new() { Text = "3 s", AutoSize = true };
     private readonly RadioButton _rb5 = new() { Text = "5 s", AutoSize = true };
     private readonly System.Windows.Forms.Timer _timer = new();
+    private readonly CheckBox _logBox = new() { Text = "Log to file", AutoSize = true, Margin = new Padding(40, 1, 6, 0) };
+    private readonly LinkLabel _openLogs = new() { Text = "Open log folder", AutoSize = true, Margin = new Padding(6, 3, 0, 0) };
 
     public MainForm()
     {
@@ -37,6 +39,21 @@ public sealed class MainForm : Form
         _rb3.CheckedChanged += (_, _) => { if (_rb3.Checked) SetInterval(3); };
         _rb5.CheckedChanged += (_, _) => { if (_rb5.Checked) SetInterval(5); };
 
+        // Loggning till CSV i appens mapp
+        top.Controls.Add(_logBox);
+        top.Controls.Add(_openLogs);
+        _logBox.Checked = _settings.LogToFile;
+        _logBox.CheckedChanged += (_, _) =>
+        {
+            _settings.LogToFile = _logBox.Checked;
+            _settings.Save();
+        };
+        _openLogs.LinkClicked += (_, _) =>
+        {
+            try { System.Diagnostics.Process.Start("explorer.exe", $"\"{PingLog.Folder}\""); }
+            catch (Exception ex) { MessageBox.Show(this, ex.Message, "PingMonitor"); }
+        };
+
         // Tre kolumner
         var grid = new TableLayoutPanel
         {
@@ -52,6 +69,7 @@ public sealed class MainForm : Form
             p.SetHistory(_settings.History);
             p.AddressText = _settings.LastAddresses[i] ?? "";
             p.AddressStarted += OnAddressStarted;
+            p.PingCompleted += OnPingCompleted;
             p.AddressRemoved += (_, address) =>
             {
                 _settings.History.RemoveAll(a => string.Equals(a, address, StringComparison.OrdinalIgnoreCase));
@@ -95,6 +113,25 @@ public sealed class MainForm : Form
             _settings.LastAddresses[i] = _panels[i].AddressText.Trim();
         }
         _settings.Save();
+    }
+
+    private void OnPingCompleted(object? sender, PingResult result)
+    {
+        if (!_logBox.Checked) return;
+        try
+        {
+            PingLog.Write(result);
+        }
+        catch (Exception ex)
+        {
+            // Stäng av loggningen så att felet inte upprepas var tredje sekund
+            _logBox.Checked = false;
+            MessageBox.Show(this,
+                $"Could not write to the log file:\n{PingLog.FileFor(result.Time)}\n\n{ex.Message}\n\n" +
+                "Logging has been turned off. Move PingMonitor.exe to a folder you can write to, " +
+                "for example Documents or the Desktop.",
+                "PingMonitor", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
     private void RefreshHistory()
