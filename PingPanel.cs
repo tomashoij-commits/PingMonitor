@@ -16,6 +16,8 @@ public sealed class PingPanel : CardPanel
     private readonly Label _historyCaption = new();
     private readonly HistoryBox _history = new();
     private readonly ComboBox _address = new();
+    private readonly LockedField _addressLocked = new() { Dock = DockStyle.Fill, Visible = false };
+    private readonly Panel _addressHost = new() { Dock = DockStyle.Fill, Margin = new Padding(0, 14, 0, 0) };
     private readonly FluentButton _startStop = new();
     private readonly ToolTip _toolTip = new();
     private readonly System.Windows.Forms.Timer _blinkTimer = new() { Interval = 200 };
@@ -72,7 +74,7 @@ public sealed class PingPanel : CardPanel
         _title.Dock = DockStyle.Fill;
         _title.Margin = new Padding(0);
 
-        _subtitle.Text = "Enter a host name or IP below";
+        _subtitle.Text = "Enter a host below";
         _subtitle.Font = Theme.Body;
         _subtitle.ForeColor = Theme.TextSecondary;
         _subtitle.TextAlign = ContentAlignment.MiddleLeft;
@@ -109,7 +111,11 @@ public sealed class PingPanel : CardPanel
         _address.Font = Theme.Body;
         _address.Dock = DockStyle.Fill;
         _address.DropDownStyle = ComboBoxStyle.DropDown;
-        _address.Margin = new Padding(0, 14, 0, 0);
+        _address.Margin = new Padding(0);
+        // Adressfältet och det låsta fältet delar samma plats; bara ett syns åt gången
+        _addressHost.BackColor = Theme.CardBackground;
+        _addressHost.Controls.Add(_addressLocked);
+        _addressHost.Controls.Add(_address);
         _address.AccessibleName = $"Host {number} name or IP address";
         // Autokomplettering och platshållartext slås på först när fältet är skapat, annars kan
         // Windows bygga om fältet medan fönstret skapas (fel 1400).
@@ -174,7 +180,7 @@ public sealed class PingPanel : CardPanel
         layout.Controls.Add(_detail, 0, 3);
         layout.Controls.Add(_historyCaption, 0, 4);
         layout.Controls.Add(_history, 0, 5);
-        layout.Controls.Add(_address, 0, 6);
+        layout.Controls.Add(_addressHost, 0, 6);
         layout.Controls.Add(_startStop, 0, 7);
         Controls.Add(layout);
 
@@ -251,8 +257,9 @@ public sealed class PingPanel : CardPanel
         SetState(State.Idle, "Waiting…", blink: false);
         _detail.Text = "Waiting for the first reply";
 
-        ClearSelection(); // ingen blå markering i det låsta fältet
-        _address.Enabled = false;
+        _addressLocked.Text = host;
+        _addressLocked.Visible = true;
+        _address.Visible = false;   // låst fält i stället för avstängt (blåmarkerat) adressfält
         ShowStopButton();
 
         AddressStarted?.Invoke(this, host);
@@ -268,7 +275,8 @@ public sealed class PingPanel : CardPanel
         _blinkTimer.Stop();
         SetState(State.Idle, "Stopped", blink: false);
         _detail.Text = "Press Start to continue";
-        _address.Enabled = true;
+        _address.Visible = true;
+        _addressLocked.Visible = false;
         ShowStartButton();
     }
 
@@ -422,6 +430,7 @@ public sealed class PingPanel : CardPanel
         FitHeight(_subtitle, 0);
         FitHeight(_detail, 4);
         if (_history.Height != _history.NeededHeight) _history.Height = _history.NeededHeight;
+        if (_addressHost.Height != _address.Height) _addressHost.Height = _address.Height;
         base.OnLayout(e);
     }
 

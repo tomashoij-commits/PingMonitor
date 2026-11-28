@@ -19,7 +19,7 @@ Follows Windows high-contrast themes.
 
 ## Download
 
-[download/PingMonitor.exe](download/PingMonitor.exe) (version 2.0.1). Open the file on GitHub and click *Download raw file*.
+[download/PingMonitor.exe](download/PingMonitor.exe) (version 2.0.2). Open the file on GitHub and click *Download raw file*.
 Windows SmartScreen may warn the first time since the file is unsigned: choose *More info* → *Run anyway*.
 
 ## Requirements

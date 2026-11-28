@@ -251,3 +251,53 @@ public sealed class SelectorItem : RadioButton
         if (Focused && ShowFocusCues) Theme.DrawFocus(g, ClientRectangle, radius + 1);
     }
 }
+
+/// <summary>
+/// Låst fält som visar adressen medan pingningen pågår. Ersätter det avstängda
+/// kombinationsfältet, som Windows ritar med blåmarkerad text.
+/// </summary>
+public sealed class LockedField : Control
+{
+    private Font? _iconFont;
+
+    public LockedField()
+    {
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
+                 ControlStyles.ResizeRedraw | ControlStyles.UserPaint, true);
+        Font = Theme.Body;
+        TabStop = false;
+        AccessibleRole = AccessibleRole.StaticText;
+    }
+
+    protected override void OnTextChanged(EventArgs e)
+    {
+        base.OnTextChanged(e);
+        AccessibleName = $"Pinging {Text}";
+        Invalidate();
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics;
+        g.Clear(Parent?.BackColor ?? Theme.CardBackground);
+        var rect = ClientRectangle;
+        Theme.FillRounded(g, rect, Theme.Px(this, 4),
+            Theme.HighContrast ? SystemColors.Window : Color.FromArgb(0xF5, 0xF5, 0xF5), Theme.ControlStroke);
+
+        const TextFormatFlags flags = TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix |
+                                      TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis;
+        _iconFont ??= Theme.IconFont(Font.SizeInPoints * 0.85f);
+        int pad = Theme.Px(this, 8);
+        int iconW = TextRenderer.MeasureText(g, Theme.GlyphLock, _iconFont, Size.Empty, flags).Width;
+        TextRenderer.DrawText(g, Text, Font, new Rectangle(pad - 3, 0, Width - 2 * pad - iconW, Height),
+            Theme.TextSecondary, flags);
+        TextRenderer.DrawText(g, Theme.GlyphLock, _iconFont, new Rectangle(Width - pad - iconW, 0, iconW, Height),
+            Theme.TextTertiary, flags);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) _iconFont?.Dispose();
+        base.Dispose(disposing);
+    }
+}
