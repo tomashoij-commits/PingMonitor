@@ -12,11 +12,12 @@ A small Windows app that continuously pings up to three computers side by side.
   and choose *Remove from list* (or *Clear list*)
 - Optional logging (**Log to file**): one CSV row per ping, one file per day, saved next to the exe as
   `ping-YYYY-MM-DD.csv` with the columns `Date;Time;Host;IP;Status;ms` (semicolon-separated so Excel
-  with Swedish/European settings splits the columns)
+  with Swedish/European settings splits the columns). If the file is open in Excel, rows are kept in
+  memory and written as soon as the file is free again
 
 ## Download
 
-[download/PingMonitor.exe](download/PingMonitor.exe) (version 1.4.0). Open the file on GitHub and click *Download raw file*.
+[download/PingMonitor.exe](download/PingMonitor.exe) (version 1.5.0). Open the file on GitHub and click *Download raw file*.
 Windows SmartScreen may warn the first time since the file is unsigned: choose *More info* → *Run anyway*.
 
 ## Requirements

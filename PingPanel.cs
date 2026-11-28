@@ -32,6 +32,7 @@ public sealed class PingPanel : UserControl
     private bool _busy;
     private string? _host;
     private string _resolvedIp = "";
+    private Task _resolveTask = Task.CompletedTask;
     private int _generation; // ökas vid start/stopp så att gamla svar ignoreras
 
     public event EventHandler<string>? AddressStarted;
@@ -217,7 +218,7 @@ public sealed class PingPanel : UserControl
         _startStop.Text = "Stop";
 
         AddressStarted?.Invoke(this, host);
-        _ = ResolveAsync(host, _generation);
+        _resolveTask = ResolveAsync(host, _generation);
         _ = PingOnceAsync(); // första pingen direkt, sedan enligt intervallet
     }
 
@@ -297,6 +298,10 @@ public sealed class PingPanel : UserControl
             historyText = "error";
             summary = (ex.InnerException ?? ex).Message;
         }
+
+        // IP-adress till loggen även om pingen blev klar före namnuppslaget
+        if (replyIp == null && _resolvedIp.Length == 0)
+            await Task.WhenAny(_resolveTask, Task.Delay(3000));
 
         if (generation != _generation || IsDisposed) return; // stoppad/omstartad under tiden
         _busy = false;

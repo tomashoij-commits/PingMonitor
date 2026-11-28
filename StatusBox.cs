@@ -9,6 +9,7 @@ public sealed class StatusBox : Control
     private const float MaxFontSize = 32f;
     private const float MinFontSize = 9f;
     private readonly Dictionary<float, Font> _fonts = new();
+    private Font? _fitted; // senast beräknade storlek; räknas om när text eller storlek ändras
 
     public StatusBox()
     {
@@ -19,7 +20,14 @@ public sealed class StatusBox : Control
     protected override void OnTextChanged(EventArgs e)
     {
         base.OnTextChanged(e);
+        _fitted = null;
         Invalidate();
+    }
+
+    protected override void OnSizeChanged(EventArgs e)
+    {
+        _fitted = null;
+        base.OnSizeChanged(e);
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -27,7 +35,7 @@ public sealed class StatusBox : Control
         using (var bg = new SolidBrush(BackColor))
             e.Graphics.FillRectangle(bg, ClientRectangle);
 
-        var font = FittingFont(e.Graphics);
+        var font = _fitted ??= FittingFont(e.Graphics);
         TextRenderer.DrawText(e.Graphics, Text, font, ClientRectangle, ForeColor, BackColor,
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
             TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);

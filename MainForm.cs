@@ -9,6 +9,7 @@ public sealed class MainForm : Form
     private readonly System.Windows.Forms.Timer _timer = new();
     private readonly CheckBox _logBox = new() { Text = "Log to file", AutoSize = true, Margin = new Padding(40, 1, 6, 0) };
     private readonly LinkLabel _openLogs = new() { Text = "Open log folder", AutoSize = true, Margin = new Padding(6, 3, 0, 0) };
+    private readonly Label _logWaiting = new() { AutoSize = true, ForeColor = Color.FromArgb(180, 90, 0), Margin = new Padding(12, 3, 0, 0), Visible = false };
 
     public MainForm()
     {
@@ -42,11 +43,13 @@ public sealed class MainForm : Form
         // Loggning till CSV i appens mapp
         top.Controls.Add(_logBox);
         top.Controls.Add(_openLogs);
+        top.Controls.Add(_logWaiting);
         _logBox.Checked = _settings.LogToFile;
         _logBox.CheckedChanged += (_, _) =>
         {
             _settings.LogToFile = _logBox.Checked;
             _settings.Save();
+            if (!_logBox.Checked) { PingLog.Discard(); UpdateLogWaiting(); }
         };
         _openLogs.LinkClicked += (_, _) =>
         {
@@ -120,11 +123,12 @@ public sealed class MainForm : Form
         if (!_logBox.Checked) return;
         try
         {
-            PingLog.Write(result);
+            PingLog.Write(result); // false = filen är låst, raderna väntar i minnet
+            UpdateLogWaiting();
         }
         catch (Exception ex)
         {
-            // Stäng av loggningen så att felet inte upprepas var tredje sekund
+            // Mappen går inte att skriva i: stäng av loggningen så att felet inte upprepas
             _logBox.Checked = false;
             MessageBox.Show(this,
                 $"Could not write to the log file:\n{PingLog.FileFor(result.Time)}\n\n{ex.Message}\n\n" +
@@ -132,6 +136,13 @@ public sealed class MainForm : Form
                 "for example Documents or the Desktop.",
                 "PingMonitor", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
+    }
+
+    private void UpdateLogWaiting()
+    {
+        int n = PingLog.PendingCount;
+        _logWaiting.Visible = n > 0;
+        if (n > 0) _logWaiting.Text = $"Log file in use – {n} rows waiting";
     }
 
     private void RefreshHistory()
@@ -142,6 +153,21 @@ public sealed class MainForm : Form
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
+        // Rader som väntar för att loggfilen är låst: ge användaren chansen att stänga Excel
+        while (PingLog.PendingCount > 0)
+        {
+            bool written;
+            try { written = PingLog.Flush(); }
+            catch { break; }
+            if (written) break;
+            var answer = MessageBox.Show(this,
+                $"{PingLog.PendingCount} log rows could not be written because the log file is open " +
+                "in another program (for example Excel).\n\nClose the file there and press Retry, " +
+                "or press Cancel to quit without saving them.",
+                "PingMonitor", MessageBoxButtons.RetryCancel, MessageBoxIcon.Warning);
+            if (answer != DialogResult.Retry) break;
+        }
+
         _timer.Stop();
         for (int i = 0; i < 3; i++) _settings.LastAddresses[i] = _panels[i].AddressText.Trim();
         _settings.Save();

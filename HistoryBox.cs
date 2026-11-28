@@ -24,7 +24,8 @@ public sealed class HistoryBox : Control
         Invalidate();
     }
 
-    private int LineHeight => TextRenderer.MeasureText("Ag", Font).Height;
+    private int _lineHeight = -1; // mäts en gång, och igen om teckensnittet ändras
+    private int LineHeight => _lineHeight >= 0 ? _lineHeight : _lineHeight = TextRenderer.MeasureText("Ag", Font).Height;
 
     /// <summary>Höjd för fem rader + marginal + ram.</summary>
     public int NeededHeight => Lines * LineHeight + 2 * PadY + 2;
@@ -34,6 +35,7 @@ public sealed class HistoryBox : Control
 
     protected override void OnFontChanged(EventArgs e)
     {
+        _lineHeight = -1;
         base.OnFontChanged(e);
         Height = NeededHeight;
     }

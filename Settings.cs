@@ -35,6 +35,12 @@ public sealed class Settings
                     if (s.IntervalSeconds != 3 && s.IntervalSeconds != 5) s.IntervalSeconds = 3;
                     if (s.LastAddresses is not { Length: 3 }) s.LastAddresses = new string[3];
                     s.History ??= new();
+                    // Tål en handredigerad fil: inga tomma/för långa poster, högst MaxHistory
+                    s.History = s.History
+                        .Where(a => !string.IsNullOrWhiteSpace(a) && a.Length <= 255)
+                        .Take(MaxHistory).ToList();
+                    for (int i = 0; i < 3; i++)
+                        if (s.LastAddresses[i] is { Length: > 255 }) s.LastAddresses[i] = "";
                     return s;
                 }
             }
@@ -51,7 +57,21 @@ public sealed class Settings
             using var stream = new MemoryStream();
             using (var writer = JsonReaderWriterFactory.CreateJsonWriter(stream, Encoding.UTF8, ownsStream: false, indent: true))
                 Serializer.WriteObject(writer, this);
-            File.WriteAllBytes(FilePath, stream.ToArray());
+            // Skriv först till en temporär fil och byt sedan ut den gamla,
+            // så att ett avbrott mitt i sparningen aldrig lämnar en trasig fil.
+            string tmp = FilePath + ".tmp";
+            File.WriteAllBytes(tmp, stream.ToArray());
+            if (!File.Exists(FilePath)) File.Move(tmp, FilePath);
+            else
+            {
+                try { File.Replace(tmp, FilePath, null); }
+                catch (IOException)
+                {
+                    // Vissa enheter (t.ex. nätverksdiskar) stöder inte Replace
+                    File.Copy(tmp, FilePath, overwrite: true);
+                    File.Delete(tmp);
+                }
+            }
         }
         catch { /* inte kritiskt */ }
     }
