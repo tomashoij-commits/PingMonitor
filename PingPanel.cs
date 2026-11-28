@@ -85,7 +85,7 @@ public sealed class PingPanel : CardPanel
         _status.ForeColor = Theme.TextOnNeutral;
         _status.BackColor = Theme.NeutralFill;
         _status.Dock = DockStyle.Fill;
-        _status.MinimumSize = new Size(0, 110);
+        _status.MinimumSize = new Size(0, 60); // krymper hellre än att täcka raden under
         _status.Margin = new Padding(0, 12, 0, 0);
 
         _detail.Text = " ";
@@ -94,7 +94,7 @@ public sealed class PingPanel : CardPanel
         _detail.TextAlign = ContentAlignment.MiddleLeft;
         _detail.Dock = DockStyle.Fill;
         _detail.AutoEllipsis = true;
-        _detail.Margin = new Padding(0, 6, 0, 0);
+        _detail.Margin = new Padding(0, 8, 0, 0);
 
         _historyCaption.Text = "Latest replies";
         _historyCaption.Font = Theme.BodyStrong;
@@ -203,6 +203,20 @@ public sealed class PingPanel : CardPanel
         if (wasShown && !IsRunning) _address.Text = "";
     }
 
+    /// <summary>
+    /// Tar bort markeringen i adressfältet. Görs även efter att pågående uppdateringar
+    /// är klara, eftersom Windows markerar texten igen när listan fylls på.
+    /// </summary>
+    private void ClearSelection()
+    {
+        _address.SelectionLength = 0;
+        if (_address.IsHandleCreated)
+            _address.BeginInvoke((MethodInvoker)(() =>
+            {
+                if (!_address.IsDisposed) _address.Select(_address.Text.Length, 0);
+            }));
+    }
+
     public void SetHistory(IReadOnlyList<string> items)
     {
         var text = _address.Text;
@@ -211,7 +225,7 @@ public sealed class PingPanel : CardPanel
         foreach (var item in items) _address.Items.Add(item);
         _address.EndUpdate();
         _address.Text = text;
-        _address.SelectionLength = 0;
+        ClearSelection();
     }
 
     public void Start()
@@ -237,7 +251,7 @@ public sealed class PingPanel : CardPanel
         SetState(State.Idle, "Waiting…", blink: false);
         _detail.Text = "Waiting for the first reply";
 
-        _address.Select(0, 0); // ingen blå markering i det låsta fältet
+        ClearSelection(); // ingen blå markering i det låsta fältet
         _address.Enabled = false;
         ShowStopButton();
 

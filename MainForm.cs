@@ -18,7 +18,7 @@ public sealed class MainForm : Form
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96f, 96f);
         Font = Theme.Body;
-        ClientSize = new Size(900, 600);
+        ClientSize = new Size(900, 640);
         StartPosition = FormStartPosition.CenterScreen;
         // Fast storlek: layouten är gjord för just den här storleken
         FormBorderStyle = FormBorderStyle.FixedSingle;
