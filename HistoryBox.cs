@@ -1,5 +1,14 @@
 namespace PingMonitor;
 
+/// <summary>Ett svar i listan över senaste svar.</summary>
+public readonly struct HistoryItem
+{
+    public HistoryItem(string time, string value, bool ok) { Time = time; Value = value; Ok = ok; }
+    public string Time { get; }
+    public string Value { get; }
+    public bool Ok { get; }
+}
+
 /// <summary>
 /// Lista med de senaste svaren: tid till vänster, svar högerjusterat.
 /// Fast höjd för fem rader och aldrig radbrytning – för lång text kortas med "…".
@@ -7,25 +16,31 @@ namespace PingMonitor;
 public sealed class HistoryBox : Control
 {
     public const int Lines = 5;
-    private const int PadX = 6, PadY = 3;
-    private IReadOnlyList<(string Time, string Value)> _items = Array.Empty<(string, string)>();
+    private IReadOnlyList<HistoryItem> _items = Array.Empty<HistoryItem>();
+    private int _lineHeight = -1; // mäts en gång, och igen om teckensnittet ändras
 
     public HistoryBox()
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
                  ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
-        BackColor = Color.FromArgb(248, 248, 248);
-        Font = new Font("Consolas", 11f);
+        Font = Theme.Body;
+        AccessibleRole = AccessibleRole.List;
+        AccessibleName = "Latest replies";
     }
 
-    public void SetItems(IReadOnlyList<(string Time, string Value)> items)
+    public void SetItems(IReadOnlyList<HistoryItem> items)
     {
         _items = items;
+        AccessibleDescription = items.Count == 0
+            ? "No replies yet"
+            : string.Join(", ", items.Select(i => $"{i.Time} {i.Value}"));
         Invalidate();
     }
 
-    private int _lineHeight = -1; // mäts en gång, och igen om teckensnittet ändras
-    private int LineHeight => _lineHeight >= 0 ? _lineHeight : _lineHeight = TextRenderer.MeasureText("Ag", Font).Height;
+    private int PadX => Theme.Px(this, 10);
+    private int PadY => Theme.Px(this, 6);
+    private int LineHeight => _lineHeight >= 0 ? _lineHeight
+        : _lineHeight = TextRenderer.MeasureText("Ag", Font).Height + Theme.Px(this, 4);
 
     /// <summary>Höjd för fem rader + marginal + ram.</summary>
     public int NeededHeight => Lines * LineHeight + 2 * PadY + 2;
@@ -37,27 +52,35 @@ public sealed class HistoryBox : Control
     {
         _lineHeight = -1;
         base.OnFontChanged(e);
-        Height = NeededHeight;
     }
 
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
-        using (var bg = new SolidBrush(BackColor)) g.FillRectangle(bg, ClientRectangle);
-        ControlPaint.DrawBorder(g, ClientRectangle, Color.Gray, ButtonBorderStyle.Solid);
+        g.Clear(Parent?.BackColor ?? Theme.CardBackground);
+        Theme.FillRounded(g, ClientRectangle, Theme.Px(this, 4), Theme.InputBackground, Theme.InputStroke);
 
         int lh = LineHeight;
         int width = ClientSize.Width - 2 * PadX;
         const TextFormatFlags flags = TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix |
                                       TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding;
+
+        if (_items.Count == 0)
+        {
+            TextRenderer.DrawText(g, "No replies yet", Font,
+                new Rectangle(PadX, PadY + 1, width, lh), Theme.TextTertiary, flags);
+            return;
+        }
+
         for (int i = 0; i < _items.Count && i < Lines; i++)
         {
-            var (time, value) = _items[i];
+            var item = _items[i];
             var row = new Rectangle(PadX, PadY + 1 + i * lh, width, lh);
-            int timeW = TextRenderer.MeasureText(g, time + " ", Font, Size.Empty, flags).Width;
-            TextRenderer.DrawText(g, time, Font, row, ForeColor, flags);
+            int timeW = TextRenderer.MeasureText(g, item.Time + "  ", Font, Size.Empty, flags).Width;
+            TextRenderer.DrawText(g, item.Time, Font, row, Theme.TextSecondary, flags);
             var valueRect = new Rectangle(row.X + timeW, row.Y, Math.Max(0, row.Width - timeW), lh);
-            TextRenderer.DrawText(g, value, Font, valueRect, ForeColor,
+            TextRenderer.DrawText(g, item.Value, Font, valueRect,
+                item.Ok ? Theme.TextPrimary : Theme.CriticalText,
                 flags | TextFormatFlags.Right | TextFormatFlags.EndEllipsis);
         }
     }

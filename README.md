@@ -1,6 +1,8 @@
 # PingMonitor
 
-A small Windows app that continuously pings up to three computers side by side.
+A small Windows app that continuously pings up to three computers side by side,
+styled after Windows 11 Fluent Design (cards, accent buttons, toggle switch, Segoe Fluent Icons).
+Follows Windows high-contrast themes.
 
 - Green **OK** with reply time when the host answers, red **NO REPLY** on timeout or error
 - The status box blinks three times when a host goes from OK to NO REPLY or back
@@ -17,7 +19,7 @@ A small Windows app that continuously pings up to three computers side by side.
 
 ## Download
 
-[download/PingMonitor.exe](download/PingMonitor.exe) (version 1.5.0). Open the file on GitHub and click *Download raw file*.
+[download/PingMonitor.exe](download/PingMonitor.exe) (version 2.0.0). Open the file on GitHub and click *Download raw file*.
 Windows SmartScreen may warn the first time since the file is unsigned: choose *More info* → *Run anyway*.
 
 ## Requirements
