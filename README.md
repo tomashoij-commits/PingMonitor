@@ -24,7 +24,7 @@ Windows SmartScreen may warn the first time since the file is unsigned: choose *
 
 ## Requirements
 
-Windows 10 or 11. Runs on .NET Framework 4.8, which is built into Windows, so nothing needs to be installed.
+Windows 10 or 11, or Windows Server 2016 and later (tested on Server 2016). Runs on .NET Framework 4.8, which is built into current Windows versions, so nothing needs to be installed. On older systems without 4.8, install it from Microsoft first.
 
 ## Build
 
