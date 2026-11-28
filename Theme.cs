@@ -69,6 +69,7 @@ internal static class Theme
     public const string GlyphFolder = "";
     public const string GlyphWarning = "";
     public const string GlyphLock = "\uE72E";
+    public const string GlyphChart = "\uE9D2";
 
     public static Font IconFont(float size) => new(IconFontFamily, size, FontStyle.Regular);
 

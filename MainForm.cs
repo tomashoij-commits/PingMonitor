@@ -9,6 +9,7 @@ public sealed class MainForm : Form
     private readonly System.Windows.Forms.Timer _timer = new();
     private readonly ToggleSwitch _logBox = new() { Text = "Log to file" };
     private readonly FluentButton _openLogs = new() { Text = "Open log folder", Glyph = Theme.GlyphFolder, AutoSize = true };
+    private readonly FluentButton _showGraph = new() { Text = "Show graph", Glyph = Theme.GlyphChart, AutoSize = true };
     private readonly FlowLayoutPanel _logWaiting = new() { AutoSize = true, WrapContents = false, Visible = false };
     private readonly Label _logWaitingText = new() { AutoSize = true };
 
@@ -31,13 +32,14 @@ public sealed class MainForm : Form
         {
             Dock = DockStyle.Top,
             AutoSize = true,
-            ColumnCount = 4,
+            ColumnCount = 5,
             RowCount = 1,
             Padding = new Padding(18, 10, 18, 6),
             BackColor = Theme.PageBackground,
         };
         toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
@@ -84,6 +86,17 @@ public sealed class MainForm : Form
             _settings.Save();
             if (!_logBox.Checked) { PingLog.Discard(); UpdateLogWaiting(); }
         };
+        _showGraph.Margin = new Padding(0, 0, 8, 0);
+        _showGraph.MinimumSize = new Size(0, 32);
+        _showGraph.LinkOrClick(() =>
+        {
+            try { ReportBuilder.CreateAndOpen(DateTime.Today); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, $"Could not create the report:\n\n{ex.Message}", "PingMonitor",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        });
         _openLogs.Margin = new Padding(0);
         _openLogs.MinimumSize = new Size(0, 32);
         _openLogs.LinkOrClick(() =>
@@ -95,7 +108,8 @@ public sealed class MainForm : Form
         toolbar.Controls.Add(interval, 0, 0);
         toolbar.Controls.Add(_logWaiting, 1, 0);
         toolbar.Controls.Add(_logBox, 2, 0);
-        toolbar.Controls.Add(_openLogs, 3, 0);
+        toolbar.Controls.Add(_showGraph, 3, 0);
+        toolbar.Controls.Add(_openLogs, 4, 0);
 
         // Tre kort bredvid varandra
         var grid = new TableLayoutPanel

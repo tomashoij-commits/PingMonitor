@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PingMonitor report</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f3f3f3;
+    --surface: #ffffff;
+    --surface-alt: #f9f9f9;
+    --stroke: rgba(11,11,11,0.10);
+    --text-primary: #1b1b1b;
+    --text-secondary: #616161;
+    --text-tertiary: #8a8a8a;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --accent: #005fb8;
+    --accent-text: #ffffff;
+    --good-text: #0f7b0f;
+    --critical: #c42b1c;
+    --critical-bg: #fde7e9;
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+    --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+    --other: #8a8a8a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #202020;
+      --surface: #191919;
+      --surface-alt: #262626;
+      --stroke: rgba(255,255,255,0.10);
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --text-tertiary: #7a7a7a;
+      --grid: #303030;
+      --axis: #474747;
+      --accent: #60cdff;
+      --accent-text: #000000;
+      --good-text: #6ccb5f;
+      --critical: #ff99a4;
+      --critical-bg: #442726;
+      --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+      --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+      --other: #7a7a7a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--text-primary);
+    font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 24px 40px; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; margin-bottom: 16px; }
+  h1 { font-size: 28px; font-weight: 600; margin: 0; line-height: 1.2; }
+  .sub { color: var(--text-secondary); margin: 4px 0 0; }
+  .spacer { flex: 1; }
+  button, .filebtn {
+    font: inherit; color: var(--text-primary); background: var(--surface);
+    border: 1px solid var(--stroke); border-bottom-color: rgba(0,0,0,0.16);
+    border-radius: 4px; padding: 5px 12px; cursor: pointer; min-height: 32px;
+  }
+  button:hover, .filebtn:hover { background: var(--surface-alt); }
+  button:focus-visible, .filebtn:focus-within { outline: 2px solid var(--text-primary); outline-offset: 1px; }
+  .filebtn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .filebtn.accent { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+  .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--stroke); border-radius: 6px; padding: 2px; }
+  .seg button { border: 0; background: transparent; color: var(--text-secondary); min-height: 28px; }
+  .seg button[aria-pressed="true"] { background: var(--surface-alt); color: var(--text-primary); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+  .range-label { color: var(--text-secondary); margin-left: 4px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--stroke); border-radius: 8px; padding: 14px 16px; }
+  .card.hidden { opacity: 0.5; }
+  .card h2 { font-size: 15px; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 8px; overflow: hidden; }
+  .card h2 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .key { flex: none; width: 16px; height: 3px; border-radius: 2px; background: currentColor; }
+  .card .ip { color: var(--text-secondary); font-size: 12px; margin: 0 0 10px 24px; }
+  .hero { font-size: 28px; font-weight: 600; line-height: 1.1; }
+  .hero small { font-size: 14px; font-weight: 400; color: var(--text-secondary); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 8px; margin: 10px 0; font-variant-numeric: tabular-nums; }
+  .stats dt { color: var(--text-secondary); font-size: 12px; }
+  .stats dd { margin: 0; font-weight: 600; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 4px; }
+  .status.good { color: var(--good-text); }
+  .status.bad { color: var(--critical); background: var(--critical-bg); }
+  .panel { background: var(--surface); border: 1px solid var(--stroke); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  .panel h2 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
+  .panel .hint { color: var(--text-secondary); font-size: 12px; margin: 0 0 8px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-bottom: 4px; }
+  .legend button { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 4px 8px; color: var(--text-primary); }
+  .legend button[aria-pressed="false"] { color: var(--text-tertiary); }
+  .legend button[aria-pressed="false"] .key { opacity: 0.3; }
+  .legend .tkey { width: 3px; height: 12px; background: var(--critical); border-radius: 1px; }
+  .chart-wrap { position: relative; }
+  svg { display: block; width: 100%; height: 380px; user-select: none; touch-action: none; }
+  .tooltip {
+    position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--stroke);
+    border-radius: 8px; padding: 8px 10px; box-shadow: 0 8px 16px rgba(0,0,0,0.14); font-size: 13px;
+    min-width: 170px; display: none; z-index: 2; font-variant-numeric: tabular-nums;
+  }
+  .tooltip .t { color: var(--text-secondary); margin-bottom: 4px; }
+  .tooltip .row { display: flex; align-items: center; gap: 8px; }
+  .tooltip .row b { margin-left: auto; padding-left: 12px; }
+  .tooltip .row.timeout b { color: var(--critical); }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; font-variant-numeric: tabular-nums; font-size: 13px; }
+  th, td { text-align: right; padding: 4px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--text-secondary); font-weight: 600; }
+  .table-scroll { max-height: 420px; overflow: auto; }
+  .empty { text-align: center; padding: 56px 16px; }
+  .empty h2 { font-size: 20px; margin: 0 0 6px; }
+  .empty p { color: var(--text-secondary); margin: 0 0 16px; }
+  .err { color: var(--critical); }
+  @media (forced-colors: active) {
+    .key, .legend .tkey { forced-color-adjust: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>PingMonitor report</h1>
+      <p class="sub" id="subtitle">No log loaded</p>
+    </div>
+    <div class="spacer"></div>
+    <label class="filebtn" id="openBtn">Open another log…<input type="file" id="file" accept=".csv,text/csv"></label>
+  </header>
+
+  <section id="emptyState" class="panel empty" hidden>
+    <h2>No ping data yet</h2>
+    <p>Turn on <b>Log to file</b> in PingMonitor and let it run for a while, or open a saved log file.</p>
+    <label class="filebtn accent">Open a log file…<input type="file" id="file2" accept=".csv,text/csv"></label>
+    <p class="err" id="loadError"></p>
+  </section>
+
+  <div id="content" hidden>
+    <div class="controls" role="group" aria-label="Time range">
+      <div class="seg" id="ranges">
+        <button type="button" data-range="3600">Last hour</button>
+        <button type="button" data-range="14400">Last 4 hours</button>
+        <button type="button" data-range="0" aria-pressed="true">All</button>
+      </div>
+      <button type="button" id="resetZoom" hidden>Reset zoom</button>
+      <span class="range-label" id="rangeLabel"></span>
+    </div>
+
+    <section class="cards" id="cards" aria-label="Summary per host"></section>
+
+    <section class="panel">
+      <h2>Reply time (ms)</h2>
+      <p class="hint">Hover to see exact values · drag across the chart to zoom · click a host to hide or show it</p>
+      <div class="legend" id="legend"></div>
+      <div class="chart-wrap" id="chartWrap">
+        <svg id="chart" role="img" aria-label="Line chart of reply time per host over time"></svg>
+        <div class="tooltip" id="tooltip" role="status"></div>
+      </div>
+      <details>
+        <summary>Show as table (per-minute average)</summary>
+        <div class="table-scroll"><table id="table"></table></div>
+      </details>
+    </section>
+  </div>
+</main>
+
+<script id="log-data" type="text/plain">__LOG_BASE64__</script>
+<script id="log-name" type="text/plain">__LOG_NAME__</script>
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var SLOTS = 8;
+  var state = { rows: [], hosts: [], hidden: {}, view: null, full: null, fileName: "" };
+
+  // ---------- inläsning ----------
+  function decodeBase64Utf8(b64) {
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+
+  // CSV från PingMonitor: Date;Time;Host;IP;Status;ms
+  function parseCsv(text) {
+    var lines = text.replace(/^﻿/, "").split(/\r?\n/);
+    var rows = [], hosts = [], index = {};
+    for (var i = 0; i < lines.length; i++) {
+      var f = lines[i].split(";");
+      if (f.length < 6 || f[0] === "Date") continue;
+      var d = f[0].split("-"), t = f[1].split(":");
+      if (d.length !== 3 || t.length !== 3) continue;
+      var time = new Date(+d[0], +d[1] - 1, +d[2], +t[0], +t[1], +t[2]).getTime();
+      if (isNaN(time)) continue;
+      var host = f[2].replace(/^'/, "");
+      if (!(host in index)) { index[host] = hosts.length; hosts.push({ name: host, ip: "" }); }
+      var h = index[host];
+      if (f[3]) hosts[h].ip = f[3];
+      var ms = f[5] === "" ? null : Number(f[5]);
+      rows.push({ t: time, h: h, ms: (ms === null || isNaN(ms)) ? null : ms, status: f[4] });
+    }
+    rows.sort(function (a, b) { return a.t - b.t; });
+    return { rows: rows, hosts: hosts };
+  }
+
+  function load(text, name) {
+    var parsed = parseCsv(text);
+    state.rows = parsed.rows;
+    state.hosts = parsed.hosts;
+    state.hidden = {};
+    state.fileName = name;
+    // Färgen följer datorn (ordning i filen), aldrig rangordning eller filter
+    state.hosts.forEach(function (h, i) { h.color = i < SLOTS ? "var(--s" + (i + 1) + ")" : "var(--other)"; });
+    var has = state.rows.length > 0;
+    document.getElementById("emptyState").hidden = has;
+    document.getElementById("content").hidden = !has;
+    document.getElementById("openBtn").hidden = !has;
+    if (!has) {
+      document.getElementById("subtitle").textContent = name ? name + " – no ping rows found" : "No log loaded";
+      return;
+    }
+    state.full = [state.rows[0].t, state.rows[state.rows.length - 1].t];
+    setRange(0);
+    var first = new Date(state.full[0]);
+    document.getElementById("subtitle").textContent =
+      first.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" }) +
+      " · " + state.hosts.length + (state.hosts.length === 1 ? " host" : " hosts") +
+      " · " + state.rows.length.toLocaleString() + " pings" + (name ? " · " + name : "");
+    buildLegend();
+    render();
+  }
+
+  function onFile(input) {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () { load(String(reader.result), file.name); };
+    reader.onerror = function () { document.getElementById("loadError").textContent = "Could not read the file."; };
+    reader.readAsText(file, "utf-8");
+    input.value = "";
+  }
+  document.getElementById("file").addEventListener("change", function () { onFile(this); });
+  document.getElementById("file2").addEventListener("change", function () { onFile(this); });
+
+  // ---------- tidsintervall ----------
+  function setRange(seconds) {
+    var end = state.full[1];
+    var start = seconds > 0 ? Math.max(state.full[0], end - seconds * 1000) : state.full[0];
+    state.view = [start, Math.max(end, start + 1000)];
+    document.querySelectorAll("#ranges button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(+b.dataset.range === seconds));
+    });
+    document.getElementById("resetZoom").hidden = true;
+  }
+  document.querySelectorAll("#ranges button").forEach(function (b) {
+    b.addEventListener("click", function () { setRange(+b.dataset.range); render(); });
+  });
+  document.getElementById("resetZoom").addEventListener("click", function () { setRange(0); render(); });
+
+  function fmtTime(t, withSeconds) {
+    return new Date(t).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: withSeconds ? "2-digit" : undefined });
+  }
+
+  // ---------- statistik ----------
+  function statsFor(h) {
+    var ok = [], lost = 0;
+    for (var i = 0; i < state.rows.length; i++) {
+      var r = state.rows[i];
+      if (r.h !== h || r.t < state.view[0] || r.t > state.view[1]) continue;
+      if (r.ms === null) lost++; else ok.push(r.ms);
+    }
+    ok.sort(function (a, b) { return a - b; });
+    var n = ok.length + lost, sum = 0;
+    ok.forEach(function (v) { sum += v; });
+    return {
+      count: n, lost: lost,
+      avg: ok.length ? sum / ok.length : null,
+      min: ok.length ? ok[0] : null,
+      max: ok.length ? ok[ok.length - 1] : null,
+      p95: ok.length ? ok[Math.min(ok.length - 1, Math.ceil(ok.length * 0.95) - 1)] : null,
+      lossPct: n ? lost * 100 / n : 0
+    };
+  }
+
+  function ms(v) { return v === null ? "–" : (v < 1 ? "<1" : Math.round(v)) + " ms"; }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function renderCards() {
+    var box = document.getElementById("cards");
+    box.textContent = "";
+    state.hosts.forEach(function (host, h) {
+      var s = statsFor(h);
+      var card = el("article", "card" + (state.hidden[h] ? " hidden" : ""));
+      var title = el("h2");
+      var key = el("span", "key"); key.style.color = host.color; key.setAttribute("aria-hidden", "true");
+      title.appendChild(key);
+      var name = el("span", null, host.name); name.title = host.name;
+      title.appendChild(name);
+      card.appendChild(title);
+      card.appendChild(el("p", "ip", host.ip || " "));
+      var hero = el("div", "hero", s.avg === null ? "–" : (s.avg < 1 ? "<1" : String(Math.round(s.avg))));
+      hero.appendChild(el("small", null, s.avg === null ? " no replies" : " ms average"));
+      card.appendChild(hero);
+      var dl = el("dl", "stats");
+      [["Min", ms(s.min)], ["Max", ms(s.max)], ["95th pct", ms(s.p95)]].forEach(function (p) {
+        var d = el("div"); d.appendChild(el("dt", null, p[0])); d.appendChild(el("dd", null, p[1])); dl.appendChild(d);
+      });
+      card.appendChild(dl);
+      var bad = s.lost > 0;
+      var st = el("span", "status " + (bad ? "bad" : "good"),
+        (bad ? "✕ " + s.lost + " lost (" + s.lossPct.toFixed(s.lossPct < 1 ? 2 : 1) + " %)" : "✓ No lost pings") +
+        " of " + s.count.toLocaleString());
+      card.appendChild(st);
+      box.appendChild(card);
+    });
+  }
+
+  // ---------- förklaring ----------
+  function buildLegend() {
+    var box = document.getElementById("legend");
+    box.textContent = "";
+    state.hosts.forEach(function (host, h) {
+      var b = el("button");
+      b.type = "button";
+      b.setAttribute("aria-pressed", "true");
+      var key = el("span", "key"); key.style.color = host.color; key.setAttribute("aria-hidden", "true");
+      b.appendChild(key);
+      b.appendChild(document.createTextNode(host.name));
+      b.addEventListener("click", function () {
+        state.hidden[h] = !state.hidden[h];
+        b.setAttribute("aria-pressed", String(!state.hidden[h]));
+        render();
+      });
+      box.appendChild(b);
+    });
+    var t = el("span");
+    t.style.cssText = "display:inline-flex;align-items:center;gap:8px;padding:4px 8px;color:var(--text-secondary)";
+    var tk = el("span", "tkey"); tk.setAttribute("aria-hidden", "true");
+    t.appendChild(tk);
+    t.appendChild(document.createTextNode("No reply (timeout or error)"));
+    box.appendChild(t);
+  }
+
+  // ---------- diagram ----------
+  var svg = document.getElementById("chart");
+  var M = { l: 52, r: 120, t: 12, b: 44 }; // plats till höger för etiketter vid linjerna
+  var geo = null;
+
+  function niceMax(v) {
+    if (v <= 0) return 10;
+    var p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
+    var steps = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+    for (var i = 0; i < steps.length; i++) if (n <= steps[i]) return steps[i] * p;
+    return 10 * p;
+  }
+
+  function timeTicks(a, b, approx) {
+    var steps = [60, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200].map(function (s) { return s * 1000; });
+    var span = b - a, step = steps[steps.length - 1];
+    for (var i = 0; i < steps.length; i++) if (span / steps[i] <= approx) { step = steps[i]; break; }
+    var day0 = new Date(a); day0.setHours(0, 0, 0, 0);
+    var base = day0.getTime(), ticks = [];
+    for (var t = base + Math.ceil((a - base) / step) * step; t <= b; t += step) ticks.push(t);
+    return ticks;
+  }
+
+  function svgEl(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function renderChart() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var W = svg.clientWidth || 900, H = svg.clientHeight || 380;
+    var iw = W - M.l - M.r, ih = H - M.t - M.b;
+    var v0 = state.view[0], v1 = state.view[1];
+    var visible = state.hosts.map(function (_, h) { return !state.hidden[h]; });
+
+    // Gruppera per pixelkolumn: medel för linjen, min–max som svagt band, tappade som markering
+    var cols = Math.max(1, Math.floor(iw));
+    var bucketMs = (v1 - v0) / cols;
+    var buckets = state.hosts.map(function () { return []; });
+    var maxY = 0;
+    for (var i = 0; i < state.rows.length; i++) {
+      var r = state.rows[i];
+      if (r.t < v0 || r.t > v1 || !visible[r.h]) continue;
+      var c = Math.min(cols - 1, Math.floor((r.t - v0) / bucketMs));
+      var b = buckets[r.h][c] || (buckets[r.h][c] = { sum: 0, n: 0, min: Infinity, max: -Infinity, lost: 0 });
+      if (r.ms === null) b.lost++;
+      else { b.sum += r.ms; b.n++; if (r.ms < b.min) b.min = r.ms; if (r.ms > b.max) b.max = r.ms; if (r.ms > maxY) maxY = r.ms; }
+    }
+    var yMax = niceMax(maxY * 1.1);
+    var x = function (t) { return M.l + (t - v0) / (v1 - v0) * iw; };
+    var y = function (v) { return M.t + ih - v / yMax * ih; };
+    geo = { x: x, y: y, iw: iw, ih: ih, W: W, H: H, v0: v0, v1: v1 };
+
+    // Rutnät och axlar (diskreta)
+    var g = svgEl("g", {}, svg);
+    for (var k = 0; k <= 4; k++) {
+      var val = yMax * k / 4, yy = y(val);
+      svgEl("line", { x1: M.l, x2: M.l + iw, y1: yy, y2: yy, stroke: k === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }, g);
+      var lab = svgEl("text", { x: M.l - 8, y: yy + 4, "text-anchor": "end", fill: "var(--text-secondary)", "font-size": 12 }, g);
+      lab.textContent = Math.round(val);
+    }
+    timeTicks(v0, v1, Math.max(3, Math.floor(iw / 110))).forEach(function (t) {
+      var xx = x(t);
+      svgEl("line", { x1: xx, x2: xx, y1: M.t + ih, y2: M.t + ih + 5, stroke: "var(--axis)" }, g);
+      var tl = svgEl("text", { x: xx, y: M.t + ih + 20, "text-anchor": "middle", fill: "var(--text-secondary)", "font-size": 12 }, g);
+      tl.textContent = fmtTime(t, false);
+    });
+
+    // Serier
+    var labels = [];
+    state.hosts.forEach(function (host, h) {
+      if (!visible[h]) return;
+      var bs = buckets[h], band = [], bandLow = [], d = "", pen = false, last = null;
+      for (var c = 0; c < cols; c++) {
+        var b = bs[c];
+        var xx = M.l + c + 0.5;
+        if (!b || b.n === 0) {
+          if (b && b.lost) pen = false; // bryt linjen vid tappade pingar
+          continue;
+        }
+        var yy = y(b.sum / b.n);
+        d += (pen ? "L" : "M") + xx.toFixed(1) + " " + yy.toFixed(1);
+        pen = !(b.lost > 0);
+        last = { x: xx, y: yy };
+        band.push(xx.toFixed(1) + "," + y(b.max).toFixed(1));
+        bandLow.unshift(xx.toFixed(1) + "," + y(b.min).toFixed(1));
+      }
+      if (band.length > 1)
+        svgEl("polygon", { points: band.concat(bandLow).join(" "), fill: host.color, opacity: 0.14 }, svg);
+      if (d) svgEl("path", { d: d, fill: "none", stroke: host.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+      if (last) labels.push({ y: last.y, x: last.x, name: host.name, color: host.color });
+    });
+
+    // Tappade pingar: röda streck under baslinjen, en rad per dator
+    var visHosts = state.hosts.map(function (_, h) { return h; }).filter(function (h) { return visible[h]; });
+    visHosts.forEach(function (h, row) {
+      for (var c = 0; c < cols; c++) {
+        var b = buckets[h][c];
+        if (b && b.lost) {
+          var yy = M.t + ih + 26 + Math.min(row, 3) * 4;
+          svgEl("rect", { x: M.l + c - 1, y: yy, width: 3, height: 3, rx: 1, fill: "var(--critical)" }, svg);
+        }
+      }
+    });
+
+    // Etiketter direkt vid linjernas slut (högst 4 serier), utan att krocka
+    if (labels.length <= 4) {
+      labels.sort(function (a, b) { return a.y - b.y; });
+      for (var j = 1; j < labels.length; j++)
+        if (labels[j].y - labels[j - 1].y < 16) labels[j].y = labels[j - 1].y + 16;
+      labels.forEach(function (lb) {
+        svgEl("line", { x1: lb.x + 3, x2: M.l + iw + 8, y1: lb.y, y2: lb.y, stroke: lb.color, "stroke-width": 2 }, svg);
+        var t = svgEl("text", { x: M.l + iw + 12, y: lb.y + 4, fill: "var(--text-primary)", "font-size": 12 }, svg);
+        t.textContent = lb.name.length > 14 ? lb.name.slice(0, 13) + "…" : lb.name;
+      });
+    }
+
+    // Hårkors och markering för zoom
+    geo.cross = svgEl("line", { y1: M.t, y2: M.t + ih, stroke: "var(--text-tertiary)", "stroke-width": 1, visibility: "hidden" }, svg);
+    geo.sel = svgEl("rect", { y: M.t, height: ih, fill: "var(--accent)", opacity: 0.12, visibility: "hidden" }, svg);
+    svg.setAttribute("aria-label", "Line chart of reply time per host from " + fmtTime(v0, false) + " to " + fmtTime(v1, false) +
+      ". The same values are available in the table below.");
+  }
+
+  // ---------- hovring, verktygstips och zoom ----------
+  var tip = document.getElementById("tooltip");
+  var drag = null;
+
+  function nearestRows(t) {
+    // Närmaste prov per dator inom ett fönster runt pekaren
+    var win = Math.max(10000, (geo.v1 - geo.v0) / geo.iw * 4);
+    var best = {};
+    var lo = 0, hi = state.rows.length;
+    while (lo < hi) { var mid = (lo + hi) >> 1; if (state.rows[mid].t < t - win) lo = mid + 1; else hi = mid; }
+    for (var i = lo; i < state.rows.length && state.rows[i].t <= t + win; i++) {
+      var r = state.rows[i];
+      if (state.hidden[r.h]) continue;
+      if (!best[r.h] || Math.abs(r.t - t) < Math.abs(best[r.h].t - t)) best[r.h] = r;
+    }
+    return best;
+  }
+
+  function pointerT(evt) {
+    var rect = svg.getBoundingClientRect();
+    var px = evt.clientX - rect.left;
+    px = Math.max(M.l, Math.min(M.l + geo.iw, px));
+    return { px: px, t: geo.v0 + (px - M.l) / geo.iw * (geo.v1 - geo.v0) };
+  }
+
+  svg.addEventListener("pointermove", function (evt) {
+    if (!geo) return;
+    var p = pointerT(evt);
+    geo.cross.setAttribute("x1", p.px); geo.cross.setAttribute("x2", p.px);
+    geo.cross.setAttribute("visibility", "visible");
+    if (drag) {
+      geo.sel.setAttribute("x", Math.min(drag.px, p.px));
+      geo.sel.setAttribute("width", Math.abs(p.px - drag.px));
+      geo.sel.setAttribute("visibility", "visible");
+    }
+    var best = nearestRows(p.t);
+    tip.textContent = "";
+    tip.appendChild(el("div", "t", fmtTime(p.t, true)));
+    var any = false;
+    state.hosts.forEach(function (host, h) {
+      var r = best[h];
+      if (!r) return;
+      any = true;
+      var row = el("div", "row" + (r.ms === null ? " timeout" : ""));
+      var key = el("span", "key"); key.style.color = host.color;
+      row.appendChild(key);
+      row.appendChild(el("span", null, host.name));
+      row.appendChild(el("b", null, r.ms === null ? r.status : ms(r.ms)));
+      tip.appendChild(row);
+    });
+    if (!any) tip.appendChild(el("div", null, "No data here"));
+    tip.style.display = "block";
+    var wrap = document.getElementById("chartWrap").getBoundingClientRect();
+    var left = p.px + 16;
+    if (left + tip.offsetWidth > wrap.width) left = p.px - tip.offsetWidth - 16;
+    tip.style.left = Math.max(0, left) + "px";
+    tip.style.top = "16px";
+  });
+  svg.addEventListener("pointerleave", function () {
+    tip.style.display = "none";
+    if (geo) geo.cross.setAttribute("visibility", "hidden");
+  });
+  svg.addEventListener("pointerdown", function (evt) {
+    if (!geo) return;
+    drag = pointerT(evt);
+    svg.setPointerCapture(evt.pointerId);
+  });
+  svg.addEventListener("pointerup", function (evt) {
+    if (!drag) return;
+    var p = pointerT(evt), a = Math.min(drag.t, p.t), b = Math.max(drag.t, p.t);
+    drag = null;
+    if (geo.sel) geo.sel.setAttribute("visibility", "hidden");
+    if (b - a < 30000) return; // ett klick eller kort drag (under 30 s) zoomar inte
+    state.view = [a, b];
+    document.querySelectorAll("#ranges button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+    document.getElementById("resetZoom").hidden = false;
+    render();
+  });
+
+  // ---------- tabell ----------
+  function renderTable() {
+    var table = document.getElementById("table");
+    table.textContent = "";
+    var vis = state.hosts.map(function (h, i) { return i; }).filter(function (i) { return !state.hidden[i]; });
+    var head = el("tr");
+    head.appendChild(el("th", null, "Minute"));
+    vis.forEach(function (h) { head.appendChild(el("th", null, state.hosts[h].name + " avg")); head.appendChild(el("th", null, "lost")); });
+    var thead = el("thead"); thead.appendChild(head); table.appendChild(thead);
+    var minutes = {}, order = [];
+    state.rows.forEach(function (r) {
+      if (r.t < state.view[0] || r.t > state.view[1] || state.hidden[r.h]) return;
+      var m = Math.floor(r.t / 60000) * 60000;
+      if (!minutes[m]) { minutes[m] = {}; order.push(m); }
+      var c = minutes[m][r.h] || (minutes[m][r.h] = { sum: 0, n: 0, lost: 0 });
+      if (r.ms === null) c.lost++; else { c.sum += r.ms; c.n++; }
+    });
+    var tbody = el("tbody");
+    order.slice(-1440).forEach(function (m) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, fmtTime(m, false)));
+      vis.forEach(function (h) {
+        var c = minutes[m][h];
+        tr.appendChild(el("td", null, c && c.n ? ms(c.sum / c.n) : "–"));
+        tr.appendChild(el("td", null, c ? String(c.lost) : "–"));
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+  }
+
+  function render() {
+    document.getElementById("rangeLabel").textContent =
+      fmtTime(state.view[0], false) + " – " + fmtTime(state.view[1], false);
+    renderCards();
+    renderChart();
+    renderTable();
+  }
+
+  var resizeTimer;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { if (state.rows.length) renderChart(); }, 150);
+  });
+
+  // ---------- start: inbäddad logg från PingMonitor ----------
+  var embedded = document.getElementById("log-data").textContent.trim();
+  var embeddedName = document.getElementById("log-name").textContent.trim();
+  try {
+    load(embedded && embedded.indexOf("__") !== 0 ? decodeBase64Utf8(embedded) : "",
+         embeddedName.indexOf("__") === 0 ? "" : embeddedName);
+  } catch (e) {
+    load("", "");
+    document.getElementById("loadError").textContent = "The embedded log could not be read.";
+  }
+})();
+</script>
+</body>
+</html>

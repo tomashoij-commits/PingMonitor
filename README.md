@@ -16,10 +16,14 @@ Follows Windows high-contrast themes.
   `ping-YYYY-MM-DD.csv` with the columns `Date;Time;Host;IP;Status;ms` (semicolon-separated so Excel
   with Swedish/European settings splits the columns). If the file is open in Excel, rows are kept in
   memory and written as soon as the file is free again
+- **Show graph** creates `ping-report-YYYY-MM-DD.html` from today's log and opens it in the browser:
+  summary per host (average, min, max, 95th percentile, lost pings) and a reply-time chart with
+  hover values, drag-to-zoom, time ranges and a per-minute table. The page is self-contained and
+  works offline; *Open another log…* on the page shows any other day's CSV
 
 ## Download
 
-[download/PingMonitor.exe](download/PingMonitor.exe) (version 2.0.2). Open the file on GitHub and click *Download raw file*.
+[download/PingMonitor.exe](download/PingMonitor.exe) (version 2.1.0). Open the file on GitHub and click *Download raw file*.
 Windows SmartScreen may warn the first time since the file is unsigned: choose *More info* → *Run anyway*.
 
 ## Requirements
