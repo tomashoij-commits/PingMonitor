@@ -76,6 +76,34 @@ internal static class Theme
     /// <summary>Skärmens DPI (appen följer huvudskärmens skalning).</summary>
     public static readonly float Dpi = ReadDpi();
 
+    /// <summary>
+    /// Skalar marginaler, utfyllnad och minsta storlek för en kontroll och alla dess barn
+    /// från 100 % till skärmens förstoring. Anropas en gång när fönstret är uppbyggt.
+    /// (WinForms automatiska skalning körs bara inom SuspendLayout/ResumeLayout, som den
+    /// här koden inte använder.)
+    /// </summary>
+    public static void ApplyScaling(Control root)
+    {
+        float f = Dpi / 96f;
+        if (Math.Abs(f - 1f) < 0.01f) return;
+        root.SuspendLayout();
+        Scale(root, f);
+        root.ResumeLayout(true);
+    }
+
+    private static void Scale(Control c, float f)
+    {
+        c.Margin = Scale(c.Margin, f);
+        c.Padding = Scale(c.Padding, f);
+        if (c.MinimumSize != Size.Empty)
+            c.MinimumSize = new Size((int)Math.Round(c.MinimumSize.Width * f), (int)Math.Round(c.MinimumSize.Height * f));
+        foreach (Control child in c.Controls) Scale(child, f);
+    }
+
+    private static Padding Scale(Padding p, float f) => new(
+        (int)Math.Round(p.Left * f), (int)Math.Round(p.Top * f),
+        (int)Math.Round(p.Right * f), (int)Math.Round(p.Bottom * f));
+
     /// <summary>Pixlar vid 100 % skalning → pixlar på den här skärmen.</summary>
     public static int Px(Control c, float px) => (int)Math.Round(px * Dpi / 96f);
 

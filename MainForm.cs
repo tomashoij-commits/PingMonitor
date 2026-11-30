@@ -16,8 +16,8 @@ public sealed class MainForm : Form
     public MainForm()
     {
         Text = "PingMonitor";
-        AutoScaleMode = AutoScaleMode.Dpi;
-        AutoScaleDimensions = new SizeF(96f, 96f);
+        // Skalning efter skärmens förstoring görs av Theme.ApplyScaling i slutet av konstruktorn
+        AutoScaleMode = AutoScaleMode.None;
         Font = Theme.Body;
         ClientSize = new Size(900, 640);
         StartPosition = FormStartPosition.CenterScreen;
@@ -153,6 +153,11 @@ public sealed class MainForm : Form
                 if (p.IsRunning) _ = p.PingOnceAsync();
         };
         _timer.Start();
+
+        // Allt ovan är angivet för 100 % skalning: räkna om storlek, marginaler och minsta höjder
+        // efter skärmens förstoring (125 %, 150 % …). Typsnitten skalas redan av Windows.
+        Theme.ApplyScaling(this);
+        ClientSize = new Size(Theme.Px(this, 900), Theme.Px(this, 640));
     }
 
     protected override void OnHandleCreated(EventArgs e)
