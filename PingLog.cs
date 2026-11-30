@@ -34,7 +34,9 @@ public static class PingLog
     // Rader som väntar på att skrivas: (filnamn, rad)
     private static readonly Queue<(string Path, string Line)> Pending = new();
 
-    public static string Folder => Path.GetDirectoryName(Application.ExecutablePath)!;
+    /// <summary>Mappen där loggfilerna sparas: samma mapp som programfilen.</summary>
+    public static string Folder { get; set; } =
+        AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
 
     public static string FileFor(DateTime time) => Path.Combine(Folder, $"ping-{time:yyyy-MM-dd}.csv");
 

@@ -37,3 +37,18 @@ dotnet build -c Release -o out
 ```
 
 Works from Windows or Linux with the .NET SDK (8 or later); the output is `out/PingMonitor.exe`.
+
+## Linux version
+
+A desktop version for Linux (x64, e.g. Linux Mint) lives in [`linux/`](linux/). It is built with
+[Avalonia](https://avaloniaui.net/) on .NET 10, has the same features and Fluent look (light and dark),
+and shares the logging, settings and report code with the Windows version.
+
+Build a self-contained single file (no .NET needed on the target):
+
+```bash
+dotnet publish linux/PingMonitor.Linux.csproj -c Release -o linux/out
+```
+
+`linux/packaging/install.sh` installs it for the current user and adds it to the menu.
+The binary is ~125 MB, so it is not committed to the repository.

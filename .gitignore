@@ -3,3 +3,6 @@ obj/
 out/
 out-small/
 *.zip
+linux/bin/
+linux/obj/
+linux/out/

@@ -16,6 +16,12 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Linux-versionen ligger i en egen mapp och byggs separat -->
+    <Compile Remove="linux/**" />
+    <EmbeddedResource Remove="linux/**" />
+    <None Remove="linux/**" />
+  </ItemGroup>
+  <ItemGroup>
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Runtime.Serialization" />

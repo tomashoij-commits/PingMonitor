@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PingMonitor.PingPanelView">
+  <Border Classes="card" Padding="16,12,16,16" Margin="6">
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto,Auto">
+      <!-- Rubrik och IP -->
+      <TextBlock x:Name="TitleText" Classes="subtitle tertiary" Text="Host 1" TextTrimming="CharacterEllipsis" />
+      <TextBlock x:Name="SubtitleText" Grid.Row="1" Classes="secondary" Text="Enter a host below"
+                 TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+
+      <!-- Status: Viewbox krymper texten om den inte får plats -->
+      <Border x:Name="StatusBox" Grid.Row="2" Classes="status" Margin="0,12,0,0" MinHeight="60">
+        <Viewbox Stretch="Uniform" StretchDirection="DownOnly" Margin="16,8">
+          <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+            <PathIcon x:Name="StatusIcon" Width="34" Height="34" IsVisible="False" VerticalAlignment="Center" />
+            <TextBlock x:Name="StatusText" Text="Idle" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </StackPanel>
+        </Viewbox>
+      </Border>
+
+      <TextBlock x:Name="DetailText" Grid.Row="3" Classes="secondary" Text=" " Margin="0,8,0,0"
+                 TextTrimming="CharacterEllipsis" />
+
+      <!-- Senaste svar -->
+      <TextBlock Grid.Row="4" Classes="strong" Text="Latest replies" Margin="0,10,0,4" />
+      <Border Grid.Row="5" Background="{DynamicResource InputBrush}" BorderBrush="{DynamicResource CardStrokeBrush}"
+              BorderThickness="1" CornerRadius="4" Padding="10,5" Height="132">
+        <Panel>
+          <TextBlock x:Name="EmptyText" Classes="tertiary" Text="No replies yet" Margin="0,3,0,0" />
+          <StackPanel x:Name="HistoryRows" />
+        </Panel>
+      </Border>
+
+      <!-- Adress: textfält med förslag från tidigare adresser -->
+      <Grid Grid.Row="6" Margin="0,14,0,0">
+        <AutoCompleteBox x:Name="AddressBox" Watermark="Host name or IP address" FilterMode="StartsWith"
+                         MinimumPrefixLength="0" MaxDropDownHeight="260" Padding="10,5,34,6" />
+        <!-- Visa alla sparade adresser -->
+        <Button x:Name="DropDownButton" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,3,0"
+                Width="28" Height="26" Padding="0" Background="Transparent" BorderThickness="0"
+                ToolTip.Tip="Show saved addresses">
+          <PathIcon Width="12" Height="12" Data="{StaticResource IconChevronDown}"
+                    Foreground="{DynamicResource TextSecondaryBrush}" />
+        </Button>
+      </Grid>
+
+      <Button x:Name="StartStopButton" Grid.Row="7" Classes="accent" Margin="0,8,0,0" MinHeight="34"
+              HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <PathIcon x:Name="StartStopIcon" Width="13" Height="13" Data="{StaticResource IconPlay}" />
+          <TextBlock x:Name="StartStopText" Text="Start" />
+        </StackPanel>
+      </Button>
+    </Grid>
+  </Border>
+</UserControl>

@@ -1,0 +1,84 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Vanliga knappar: ljus yta med tunn kant, som i Windows 11 -->
+  <Style Selector="Button:not(.accent)">
+    <Setter Property="Background" Value="{DynamicResource InputBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Button#DropDownButton">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <!-- Kort -->
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+
+  <!-- Typskala -->
+  <Style Selector="TextBlock.subtitle">
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.secondary">
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.tertiary">
+    <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.strong">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- Väljarrad för intervall (som Fluent SelectorBar) -->
+  <Style Selector="RadioButton.selector">
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <Border Name="bg" Background="Transparent" CornerRadius="4" Padding="12,6,12,8">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              Foreground="{TemplateBinding Foreground}"
+                              FontWeight="{TemplateBinding FontWeight}" />
+          </Border>
+          <Border Name="pill" Width="16" Height="3" CornerRadius="1.5" Margin="0,0,0,1"
+                  VerticalAlignment="Bottom" HorizontalAlignment="Center"
+                  Background="{DynamicResource SelectorPillBrush}"
+                  IsVisible="{TemplateBinding IsChecked}" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="RadioButton.selector:pointerover /template/ Border#bg">
+    <Setter Property="Background" Value="{DynamicResource SubtleHoverBrush}" />
+  </Style>
+  <Style Selector="RadioButton.selector:checked">
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="RadioButton.selector:focus-visible /template/ Border#bg">
+    <Setter Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
+  <!-- Statusruta -->
+  <Style Selector="Border.status">
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="{DynamicResource NeutralFillBrush}" />
+  </Style>
+  <Style Selector="Border.status.ok">
+    <Setter Property="Background" Value="{DynamicResource SuccessFillBrush}" />
+  </Style>
+  <Style Selector="Border.status.fail">
+    <Setter Property="Background" Value="{DynamicResource CriticalFillBrush}" />
+  </Style>
+  <Style Selector="Border.status.blink">
+    <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+  </Style>
+</Styles>

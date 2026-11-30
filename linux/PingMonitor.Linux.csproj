@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>PingMonitor</AssemblyName>
+    <RootNamespace>PingMonitor</RootNamespace>
+    <Product>PingMonitor</Product>
+    <Version>2.1.0</Version>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- En självständig fil för Linux (x64): ingen .NET-installation behövs -->
+    <RuntimeIdentifier>linux-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.23" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Delas med Windows-versionen -->
+    <Compile Include="../PingLog.cs" Link="Shared/PingLog.cs" />
+    <Compile Include="../Settings.cs" Link="Shared/Settings.cs" />
+    <Compile Include="../ReportBuilder.cs" Link="Shared/ReportBuilder.cs" />
+    <EmbeddedResource Include="../report.html" LogicalName="PingMonitor.report.html" />
+    <AvaloniaResource Include="Assets/**" />
+  </ItemGroup>
+</Project>
