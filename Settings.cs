@@ -17,9 +17,20 @@ public sealed class Settings
 
     private static readonly DataContractJsonSerializer Serializer = new(typeof(Settings));
 
-    private static string FilePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "PingMonitor", "settings.json");
+    private static string FilePath => Path.Combine(ConfigFolder(), "PingMonitor", "settings.json");
+
+    /// <summary>
+    /// %AppData% i Windows, ~/.config i Linux. Mappen skapas om den saknas (annars ger .NET
+    /// en tom sökväg i Linux, och inställningarna skulle hamna fel).
+    /// </summary>
+    private static string ConfigFolder()
+    {
+        string dir = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData,
+            Environment.SpecialFolderOption.Create);
+        if (string.IsNullOrEmpty(dir))
+            dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config");
+        return dir;
+    }
 
     public static Settings Load()
     {

@@ -1,0 +1,6 @@
+<!-- Behåll klassen Settings vid trimning: den läses och skrivs med reflektion (DataContractJsonSerializer) -->
+<linker>
+  <assembly fullname="PingMonitor">
+    <type fullname="PingMonitor.Settings" preserve="all" />
+  </assembly>
+</linker>

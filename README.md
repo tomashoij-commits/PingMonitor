@@ -51,4 +51,4 @@ dotnet publish linux/PingMonitor.Linux.csproj -c Release -o linux/out
 ```
 
 `linux/packaging/install.sh` installs it for the current user and adds it to the menu.
-The binary is ~125 MB, so it is not committed to the repository.
+The trimmed binary is ~21 MB (startup ~0.7 s); it is not committed to the repository.
