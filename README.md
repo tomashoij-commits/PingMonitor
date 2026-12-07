@@ -21,6 +21,19 @@ Follows Windows high-contrast themes.
   hover values, drag-to-zoom, time ranges and a per-minute table. The page is self-contained and
   works offline; *Open another log…* on the page shows any other day's CSV
 
+![PingMonitor pinging two hosts: one answers (green OK), one cannot be resolved (red NO REPLY)](docs/app-light.png)
+
+<details>
+<summary>Dark mode and the HTML report</summary>
+
+![PingMonitor in dark mode](docs/app-dark.png)
+
+**Show graph** creates a self-contained report from the day's log (example data):
+
+![PingMonitor report with summary cards and a reply-time chart](docs/report.png)
+
+</details>
+
 ## Download
 
 | Platform | File | Notes |
