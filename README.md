@@ -4,6 +4,8 @@ A small Windows app that continuously pings up to three computers side by side,
 styled after Windows 11 Fluent Design (cards, accent buttons, toggle switch, Segoe Fluent Icons).
 Follows Windows high-contrast themes.
 
+![PingMonitor pinging two hosts: one answers (green OK), one cannot be resolved (red NO REPLY)](docs/app-light.png)
+
 - Green **OK** with reply time when the host answers, red **NO REPLY** on timeout or error
 - The status box blinks three times when a host goes from OK to NO REPLY or back
 - The five latest reply times per host, newest first
@@ -20,8 +22,6 @@ Follows Windows high-contrast themes.
   summary per host (average, min, max, 95th percentile, lost pings) and a reply-time chart with
   hover values, drag-to-zoom, time ranges and a per-minute table. The page is self-contained and
   works offline; *Open another log…* on the page shows any other day's CSV
-
-![PingMonitor pinging two hosts: one answers (green OK), one cannot be resolved (red NO REPLY)](docs/app-light.png)
 
 <details>
 <summary>Dark mode and the HTML report</summary>
