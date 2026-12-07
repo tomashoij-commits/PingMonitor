@@ -23,7 +23,12 @@ Follows Windows high-contrast themes.
 
 ## Download
 
-[download/PingMonitor.exe](download/PingMonitor.exe) (version 2.1.1). Open the file on GitHub and click *Download raw file*.
+| Platform | File | Notes |
+|---|---|---|
+| Windows 10/11, Server 2016+ | [PingMonitor-windows.zip](download/PingMonitor-windows.zip) (version 2.1.1) | Unzip and run `PingMonitor.exe`. Also available unzipped: [PingMonitor.exe](download/PingMonitor.exe) |
+| Linux x64 (e.g. Linux Mint) | [PingMonitor-linux.zip](download/PingMonitor-linux.zip) | Unzip, then run `./PingMonitor` or `sh install.sh` to add it to the menu |
+
+Open the file on GitHub and click *Download raw file*.
 Windows SmartScreen may warn the first time since the file is unsigned: choose *More info* → *Run anyway*.
 
 ## Requirements
@@ -51,4 +56,4 @@ dotnet publish linux/PingMonitor.Linux.csproj -c Release -o linux/out
 ```
 
 `linux/packaging/install.sh` installs it for the current user and adds it to the menu.
-The trimmed binary is ~21 MB (startup ~0.7 s); it is not committed to the repository.
+The trimmed binary is ~21 MB (startup ~0.7 s); a zipped build is in [`download/`](download/).
