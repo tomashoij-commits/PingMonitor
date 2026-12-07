@@ -1,20 +1,20 @@
 # PingMonitor
 
-A small Windows app that continuously pings up to three computers side by side,
-styled after Windows 11 Fluent Design (cards, accent buttons, toggle switch, Segoe Fluent Icons).
-Follows Windows high-contrast themes.
+A small desktop app for **Windows and Linux** that continuously pings up to three computers side by side.
+Styled after Windows 11 Fluent Design (cards, accent buttons, toggle switch), with light and dark mode.
 
 ![PingMonitor pinging two hosts: one answers (green OK), one cannot be resolved (red NO REPLY)](docs/app-light.png)
+
+## Features
 
 - Green **OK** with reply time when the host answers, red **NO REPLY** on timeout or error
 - The status box blinks three times when a host goes from OK to NO REPLY or back
 - The five latest reply times per host, newest first
 - Interval 3 or 5 seconds (shared by all panels)
 - Remembers the 20 most recently used addresses in a drop-down, plus the interval and the last address in each panel
-  (stored in `%AppData%\PingMonitor\settings.json`)
 - Remove a saved address: open the drop-down, highlight it and press **Delete**, or right-click the address field
   and choose *Remove from list* (or *Clear list*)
-- Optional logging (**Log to file**): one CSV row per ping, one file per day, saved next to the exe as
+- Optional logging (**Log to file**): one CSV row per ping, one file per day, saved next to the program as
   `ping-YYYY-MM-DD.csv` with the columns `Date;Time;Host;IP;Status;ms` (semicolon-separated so Excel
   with Swedish/European settings splits the columns). If the file is open in Excel, rows are kept in
   memory and written as soon as the file is free again
@@ -36,37 +36,50 @@ Follows Windows high-contrast themes.
 
 ## Download
 
-| Platform | File | Notes |
+| Platform | File | How to run |
 |---|---|---|
-| Windows 10/11, Server 2016+ | [PingMonitor-windows.zip](download/PingMonitor-windows.zip) (version 2.1.1) | Unzip and run `PingMonitor.exe`. Also available unzipped: [PingMonitor.exe](download/PingMonitor.exe) |
-| Linux x64 (e.g. Linux Mint) | [PingMonitor-linux.zip](download/PingMonitor-linux.zip) | Unzip, then run `./PingMonitor` or `sh install.sh` to add it to the menu |
+| Windows 10/11, Server 2016+ | [PingMonitor-windows.zip](download/PingMonitor-windows.zip) (version 2.1.1, 0.1 MB) | Unzip and run `PingMonitor.exe`. Also available unzipped: [PingMonitor.exe](download/PingMonitor.exe) |
+| Linux x64 (e.g. Linux Mint, Ubuntu) | [PingMonitor-linux.zip](download/PingMonitor-linux.zip) (15 MB) | Unzip, then run `./PingMonitor`, or `sh install.sh` to add it to the menu |
 
-Open the file on GitHub and click *Download raw file*.
-Windows SmartScreen may warn the first time since the file is unsigned: choose *More info* → *Run anyway*.
+Open the file on GitHub and click *Download raw file*. Neither version needs an installer or admin rights.
 
-## Requirements
+**Windows:** SmartScreen may warn the first time since the file is unsigned: choose *More info* → *Run anyway*.
 
-Windows 10 or 11, or Windows Server 2016 and later (tested on Server 2016). Runs on .NET Framework 4.8, which is built into current Windows versions, so nothing needs to be installed. On older systems without 4.8, install it from Microsoft first.
+**Linux:** if the file isn't executable after unpacking, run `chmod +x PingMonitor`.
+`install.sh` copies the app to `~/.local/share/PingMonitor` and adds a menu entry (no `sudo` needed);
+`uninstall.sh` removes it again.
+
+## Requirements and file locations
+
+| | Windows | Linux |
+|---|---|---|
+| Runs on | Windows 10/11, Windows Server 2016+ | x64 desktop Linux (tested on Linux Mint) |
+| Runtime | .NET Framework 4.8 (built into current Windows) | Nothing – .NET 10 is included in the file |
+| Settings | `%AppData%\PingMonitor\settings.json` | `~/.config/PingMonitor/settings.json` |
+| Logs and reports | Next to `PingMonitor.exe` | Next to `PingMonitor` (`~/.local/share/PingMonitor` when installed) |
+| Display | Follows display scaling and high-contrast themes | Follows the system light/dark setting |
 
 ## Build
 
+Both versions build from Windows or Linux with the .NET SDK.
+
+**Windows version** (WinForms, .NET Framework 4.8, needs .NET SDK 8 or later):
+
 ```bash
-dotnet build -c Release -o out
+dotnet build PingMonitor.csproj -c Release -o out
 ```
 
-Works from Windows or Linux with the .NET SDK (8 or later); the output is `out/PingMonitor.exe`.
+The output is `out/PingMonitor.exe` (~140 KB).
 
-## Linux version
-
-A desktop version for Linux (x64, e.g. Linux Mint) lives in [`linux/`](linux/). It is built with
-[Avalonia](https://avaloniaui.net/) on .NET 10, has the same features and Fluent look (light and dark),
-and shares the logging, settings and report code with the Windows version.
-
-Build a self-contained single file (no .NET needed on the target):
+**Linux version** ([Avalonia](https://avaloniaui.net/) 11, needs .NET SDK 10), in [`linux/`](linux/):
 
 ```bash
 dotnet publish linux/PingMonitor.Linux.csproj -c Release -o linux/out
 ```
 
-`linux/packaging/install.sh` installs it for the current user and adds it to the menu.
-The trimmed binary is ~21 MB (startup ~0.7 s); a zipped build is in [`download/`](download/).
+The output is a trimmed, self-contained single file `linux/out/PingMonitor` (~21 MB, starts in under a second).
+The two versions share the logging, settings and report code (`PingLog.cs`, `Settings.cs`, `ReportBuilder.cs`, `report.html`).
+
+## License
+
+[MIT](LICENSE)
